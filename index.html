@@ -67,6 +67,24 @@
     }
     </script>
 
+    <!-- Defensive guard for environments/extensions attempting to assign window.fetch -->
+    <script>
+      try {
+        var fetchDesc = Object.getOwnPropertyDescriptor(window, 'fetch');
+        if (!fetchDesc || (fetchDesc.configurable && !fetchDesc.set && !fetchDesc.writable)) {
+          var activeFetch = typeof window.fetch === 'function' ? window.fetch.bind(window) : window.fetch;
+          Object.defineProperty(window, 'fetch', {
+            get: function () { return activeFetch; },
+            set: function (val) { activeFetch = val; },
+            configurable: true,
+            enumerable: true
+          });
+        }
+      } catch (e) {
+        // Keep native fetch intact if already locked by environment
+      }
+    </script>
+
     <!-- Initialize the GA4 queue immediately, but load its external script after the page load. -->
     <script>
       window.dataLayer = window.dataLayer || [];

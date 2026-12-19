@@ -203,6 +203,8 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="relative">
             <CaseStudiesSection
               onSelectCaseStudy={onSelectCaseStudy}
+              onNavigate={onNavigate}
+              onOpenInquiry={onOpenInquiry}
             />
 
 

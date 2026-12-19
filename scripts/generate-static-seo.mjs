@@ -39,32 +39,32 @@ const routes = new Map([
   }]
 ]);
 
-const blogPattern = /\\{\\s*slug:\\s*'([^']+)',\\s*title:\\s*'((?:\\\\'|[^'])*)',\\s*seoTitle:\\s*'((?:\\\\'|[^'])*)',\\s*metaDescription:\\s*'((?:\\\\'|[^'])*)'/g;
+const blogPattern = /\{\s*slug:\s*'([^']+)',\s*title:\s*'((?:\\'|[^'])*)',\s*seoTitle:\s*'((?:\\'|[^'])*)',\s*metaDescription:\s*'((?:\\'|[^'])*)'/g;
 for (const match of source.matchAll(blogPattern)) {
   routes.set('blog/' + match[1], {
-    title: match[3].replace(/\\\\'/g, "'"),
-    description: match[4].replace(/\\\\'/g, "'")
+    title: match[3].replace(/\\'/g, "'"),
+    description: match[4].replace(/\\'/g, "'")
   });
 }
 
 const escapeAttr = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function upsertTag(html, pattern, tag) {
-  return pattern.test(html) ? html.replace(pattern, tag) : html.replace('</head>', '    ' + tag + '\\n  </head>');
+  return pattern.test(html) ? html.replace(pattern, tag) : html.replace('</head>', '    ' + tag + '\n  </head>');
 }
 
 for (const [route, metadata] of routes) {
   const canonical = site + (route ? '/' + route + '/' : '/');
   let html = baseHtml;
-  html = html.replace(/<title>[\\s\\S]*?<\\/title>/i, '<title>' + escapeAttr(metadata.title) + '</title>');
-  html = upsertTag(html, /<meta\\b(?=[^>]*\\bname=["']description["'])[^>]*>/i,
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, '<title>' + escapeAttr(metadata.title) + '</title>');
+  html = upsertTag(html, /<meta\b(?=[^>]*\bname=["']description["'])[^>]*>/i,
     '<meta name="description" content="' + escapeAttr(metadata.description) + '" />');
-  html = upsertTag(html, /<meta\\b(?=[^>]*\\bproperty=["']og:title["'])[^>]*>/i,
+  html = upsertTag(html, /<meta\b(?=[^>]*\bproperty=["']og:title["'])[^>]*>/i,
     '<meta property="og:title" content="' + escapeAttr(metadata.title) + '" />');
-  html = upsertTag(html, /<meta\\b(?=[^>]*\\bproperty=["']og:description["'])[^>]*>/i,
+  html = upsertTag(html, /<meta\b(?=[^>]*\bproperty=["']og:description["'])[^>]*>/i,
     '<meta property="og:description" content="' + escapeAttr(metadata.description) + '" />');
-  html = upsertTag(html, /<meta\\b(?=[^>]*\\bproperty=["']og:url["'])[^>]*>/i,
+  html = upsertTag(html, /<meta\b(?=[^>]*\bproperty=["']og:url["'])[^>]*>/i,
     '<meta property="og:url" content="' + canonical + '" />');
-  html = upsertTag(html, /<link\\b(?=[^>]*\\brel=["']canonical["'])[^>]*>/i,
+  html = upsertTag(html, /<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/i,
     '<link rel="canonical" href="' + canonical + '" />');
 
   const destination = 'dist' + (route ? '/' + route : '');
