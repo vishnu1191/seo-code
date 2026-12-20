@@ -3,7 +3,7 @@ import { ArrowRight, MessageCircle, Search, X } from 'lucide-react';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { CaseStudyCard } from '../components/CaseStudyCard';
 import { CASE_STUDIES } from '../data/agencyData';
-import { FEATURED_CASE_STUDY_IDS } from '../data/caseStudyMedia';
+import { PRIORITY_CASE_STUDY_IDS } from '../data/caseStudyMedia';
 import { CaseStudy } from '../types';
 
 interface WorkPageProps {
@@ -12,7 +12,7 @@ interface WorkPageProps {
   onNavigate: (page: string) => void;
 }
 
-const INITIAL_BATCH = 9;
+const INITIAL_BATCH = 12;
 const BATCH_STEP = 9;
 
 export const WorkPage: React.FC<WorkPageProps> = ({
@@ -24,20 +24,20 @@ export const WorkPage: React.FC<WorkPageProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [visibleCount, setVisibleCount] = useState<number>(INITIAL_BATCH);
 
-  // Place photo-backed featured case studies first so the top grid looks crisp and editorial
+  // Place all 12 unique-photo case studies first so every card in the initial grid has a distinct photograph
   const orderedStudies = useMemo(() => {
-    const featuredSet = new Set<string>(FEATURED_CASE_STUDY_IDS);
-    const featured: CaseStudy[] = [];
+    const prioritySet = new Set<string>(PRIORITY_CASE_STUDY_IDS);
+    const priority: CaseStudy[] = [];
     const rest: CaseStudy[] = [];
 
-    for (const id of FEATURED_CASE_STUDY_IDS) {
+    for (const id of PRIORITY_CASE_STUDY_IDS) {
       const match = CASE_STUDIES.find((item) => item.id === id);
-      if (match) featured.push(match);
+      if (match) priority.push(match);
     }
     for (const study of CASE_STUDIES) {
-      if (!featuredSet.has(study.id)) rest.push(study);
+      if (!prioritySet.has(study.id)) rest.push(study);
     }
-    return [...featured, ...rest];
+    return [...priority, ...rest];
   }, []);
 
   const categories = useMemo(

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, ArrowRight, MessageCircle } from 'lucide-react';
 import { CaseStudy } from '../types';
-import { CASE_STUDY_MEDIA } from '../data/caseStudyMedia';
+import { CASE_STUDY_MEDIA_CONFIG } from '../data/caseStudyMedia';
 
 interface CaseStudyModalProps {
   study: CaseStudy | null;
@@ -36,8 +36,8 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ study, onClose, 
 
   if (!study) return null;
 
-  const localMedia = CASE_STUDY_MEDIA[study.id];
-  const showPhoto = Boolean(localMedia && !imgFailed);
+  const visual = CASE_STUDY_MEDIA_CONFIG[study.id];
+  const showPhoto = Boolean(visual?.src && !imgFailed);
 
   return (
     <div
@@ -61,19 +61,25 @@ export const CaseStudyModal: React.FC<CaseStudyModalProps> = ({ study, onClose, 
           <X className="w-5 h-5" />
         </button>
 
-        {/* Optional Featured Hero Visual */}
+        {/* Featured Hero Visual */}
         {showPhoto && (
           <div className="relative w-full aspect-[16/9] sm:aspect-[21/9] overflow-hidden bg-[#0D0A16]">
             <img
-              src={localMedia}
+              src={visual.src}
               alt={`${study.brand} — ${study.industry}`}
               width={800}
               height={600}
               decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
-              className="w-full h-full object-cover"
+              className={`w-full h-full object-cover ${visual.objectPosition || 'object-center'}`}
             />
+            {visual.tintClass && (
+              <div
+                className={`absolute inset-0 pointer-events-none ${visual.tintClass}`}
+                aria-hidden="true"
+              />
+            )}
             <div
               className="absolute inset-0 bg-gradient-to-t from-[#0A0810] via-[#0A0810]/35 to-transparent pointer-events-none"
               aria-hidden="true"
